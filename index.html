@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 시험 문제은행 — 5·6·9·10·11장</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--card:#1c2128;--border:#30363d;
+  --text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;
+  --red:#f85149;--yellow:#d29922;--purple:#bc8cff;
+  --font:'Noto Sans KR',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;padding-bottom:4rem}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1c2128 100%);border-bottom:1px solid var(--border);padding:2rem;text-align:center;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(88,166,255,.15),transparent)}
+header h1{font-size:2rem;font-weight:700;letter-spacing:-0.5px;background:linear-gradient(90deg,#58a6ff,#bc8cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--muted);font-size:.9rem;margin-top:.5rem}
+
+/* NAV */
+.chapter-nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:1.25rem 1rem;border-bottom:1px solid var(--border);background:var(--surface)}
+.ch-btn{padding:.45rem 1.1rem;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:2rem;cursor:pointer;font-family:var(--font);font-size:.82rem;transition:all .2s}
+.ch-btn:hover,.ch-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.08)}
+
+/* SCORE BAR */
+.score-bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.5rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.score-info{font-size:.85rem;color:var(--muted)}
+.score-info span{color:var(--text);font-weight:500;font-family:var(--mono)}
+.btn-submit{padding:.5rem 1.4rem;background:var(--accent);color:#000;border:none;border-radius:.5rem;cursor:pointer;font-family:var(--font);font-weight:500;font-size:.85rem;transition:opacity .2s}
+.btn-submit:hover{opacity:.85}
+.btn-reset{padding:.5rem 1rem;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:.5rem;cursor:pointer;font-family:var(--font);font-size:.85rem;margin-right:.5rem;transition:all .2s}
+.btn-reset:hover{border-color:var(--red);color:var(--red)}
+
+/* MAIN */
+main{max-width:860px;margin:0 auto;padding:1.5rem 1rem}
+
+/* SECTION */
+.chapter-section{display:none}
+.chapter-section.visible{display:block}
+.section-title{font-size:1.25rem;font-weight:700;margin-bottom:1.25rem;padding:.75rem 1rem;background:var(--card);border-left:3px solid var(--accent);border-radius:0 .5rem .5rem 0;display:flex;align-items:center;gap:.75rem}
+.section-badge{font-size:.7rem;font-weight:500;padding:.2rem .6rem;border-radius:1rem;background:rgba(88,166,255,.15);color:var(--accent)}
+
+/* PART TITLE */
+.part-title{font-size:.95rem;font-weight:500;color:var(--purple);margin:1.5rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
+.part-title::before{content:'';flex:none;width:3px;height:1em;background:var(--purple);border-radius:2px}
+
+/* QUESTION CARD */
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.25rem;margin-bottom:.9rem;transition:border-color .2s}
+.q-card:hover{border-color:rgba(88,166,255,.3)}
+.q-num{font-size:.72rem;font-weight:600;color:var(--muted);font-family:var(--mono);margin-bottom:.6rem;letter-spacing:.05em}
+.q-text{font-size:.92rem;line-height:1.7;margin-bottom:1rem}
+
+/* BLANK INPUT */
+.blank-wrap{display:inline-flex;flex-direction:column;gap:.15rem;margin:0 .2rem;vertical-align:middle}
+.blank-input{font-family:var(--mono);font-size:.85rem;background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.3);border-radius:.35rem;color:var(--text);padding:.2rem .5rem;width:110px;text-align:center;outline:none;transition:border-color .2s}
+.blank-input:focus{border-color:var(--accent)}
+.blank-input.correct{background:rgba(63,185,80,.1);border-color:var(--green);color:var(--green)}
+.blank-input.wrong{background:rgba(248,81,73,.1);border-color:var(--red);color:var(--red)}
+.blank-hint{font-size:.68rem;color:var(--green);font-family:var(--mono);display:none}
+.blank-hint.show{display:block}
+
+/* MC OPTIONS */
+.mc-options{display:flex;flex-direction:column;gap:.4rem}
+.mc-option{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem .75rem;border:1px solid var(--border);border-radius:.5rem;cursor:pointer;transition:all .2s;user-select:none}
+.mc-option:hover{border-color:rgba(88,166,255,.4);background:rgba(88,166,255,.04)}
+.mc-option input{display:none}
+.mc-option.selected{border-color:var(--accent);background:rgba(88,166,255,.08)}
+.mc-option.correct{border-color:var(--green)!important;background:rgba(63,185,80,.1)!important}
+.mc-option.wrong{border-color:var(--red)!important;background:rgba(248,81,73,.08)!important}
+.mc-option.missed{border-color:var(--green)!important;background:rgba(63,185,80,.06)!important}
+.opt-num{font-family:var(--mono);font-size:.78rem;color:var(--muted);flex:none;margin-top:.05rem}
+.opt-text{font-size:.88rem;line-height:1.5}
+.mc-option.selected .opt-num{color:var(--accent)}
+
+/* RESULT BADGE */
+.q-result{display:none;font-size:.75rem;font-weight:500;margin-top:.6rem;padding:.3rem .65rem;border-radius:.4rem;font-family:var(--mono)}
+.q-result.ok{background:rgba(63,185,80,.12);color:var(--green);display:inline-block}
+.q-result.fail{background:rgba(248,81,73,.1);color:var(--red);display:inline-block}
+
+/* RESULT PANEL */
+#result-panel{display:none;margin-top:1.5rem;background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.5rem;text-align:center}
+#result-panel.show{display:block}
+.result-score{font-size:3rem;font-weight:700;font-family:var(--mono);background:linear-gradient(90deg,#58a6ff,#3fb950);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.result-msg{color:var(--muted);font-size:.9rem;margin-top:.4rem}
+.result-breakdown{display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;flex-wrap:wrap}
+.rb-item{text-align:center}
+.rb-item .rb-val{font-size:1.4rem;font-weight:700;font-family:var(--mono)}
+.rb-item .rb-label{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+.rb-ok .rb-val{color:var(--green)}
+.rb-fail .rb-val{color:var(--red)}
+.rb-total .rb-val{color:var(--accent)}
+
+/* MULTI SELECT HINT */
+.multi-hint{font-size:.72rem;color:var(--yellow);margin-bottom:.5rem;font-style:italic}
+
+.answer-key{font-size:.75rem;color:var(--muted);margin-top:.5rem;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>☕ Java 시험 문제은행</h1>
+  <p>5장 · 6장 · 9장 · 10장 · 11장 — 빈칸 & 객관식 완전정복</p>
+</header>
+
+<nav class="chapter-nav">
+  <button class="ch-btn active" onclick="showChapter(0)">5장 클래스·객체</button>
+  <button class="ch-btn" onclick="showChapter(1)">6장 상속·인터페이스</button>
+  <button class="ch-btn" onclick="showChapter(2)">9장 예외처리</button>
+  <button class="ch-btn" onclick="showChapter(3)">10장 제네릭·어노테이션</button>
+  <button class="ch-btn" onclick="showChapter(4)">11장 스레드</button>
+</nav>
+
+<div class="score-bar">
+  <div class="score-info">현재 장 점수: <span id="live-score">—</span></div>
+  <div>
+    <button class="btn-reset" onclick="resetAll()">초기화</button>
+    <button class="btn-submit" onclick="gradeAll()">채점하기 ✓</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ====== CH5 ====== -->
+<section class="chapter-section visible" id="ch0">
+  <div class="section-title">5장 — 클래스와 객체 <span class="section-badge">5.1 빈칸 + 5.2 객관식</span></div>
+
+  <div class="part-title">5.1 빈칸 채우기</div>
+
+  <!-- Q1 -->
+  <div class="q-card" id="q_5_1_1">
+    <div class="q-num">5.1 — (1)</div>
+    <div class="q-text">클래스는 객체의 구조와 <span class="blank-wrap"><input class="blank-input" data-answer="행위" placeholder="?"></span>를 정의하는 방법으로 자바 프로그래밍의 기본 단위이다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_2">
+    <div class="q-num">5.1 — (2)</div>
+    <div class="q-text">객체를 생성하는 방법은 <span class="blank-wrap"><input class="blank-input" data-answer="new" placeholder="?"></span> 연산자를 사용하여 배정하는 형태로 기술한다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_3">
+    <div class="q-num">5.1 — (3)</div>
+    <div class="q-text">하나의 소스 파일에는 반드시 하나의 <span class="blank-wrap"><input class="blank-input" data-answer="public" placeholder="?"></span> 클래스만이 존재해야 한다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_4">
+    <div class="q-num">5.1 — (4)</div>
+    <div class="q-text">필드와 메소드의 접근 허용 정도를 나타내는 지정어에는 public, protected, 그리고 <span class="blank-wrap"><input class="blank-input" data-answer="private" placeholder="?"></span>가 있다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_5">
+    <div class="q-num">5.1 — (5)</div>
+    <div class="q-text">지정어 <span class="blank-wrap"><input class="blank-input" data-answer="final" placeholder="?"></span>을 사용하여 선언된 필드는 값이 변할 수 없다는 속성을 갖는다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_6">
+    <div class="q-num">5.1 — (6)</div>
+    <div class="q-text">상수 전파와 같은 최적화를 방지할 때 사용하는 필드 자격자는 <span class="blank-wrap"><input class="blank-input" data-answer="volatile" placeholder="?"></span>이다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_7">
+    <div class="q-num">5.1 — (7)</div>
+    <div class="q-text">한 클래스에 하나만 존재하여 모든 객체가 공유할 수 있는 변수를 <span class="blank-wrap"><input class="blank-input" data-answer="정적변수" placeholder="?"></span>라 부른다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_8">
+    <div class="q-num">5.1 — (8)</div>
+    <div class="q-text">메소드의 반환형이 없는 경우에는 <span class="blank-wrap"><input class="blank-input" data-answer="void" placeholder="?"></span>가 된다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_9">
+    <div class="q-num">5.1 — (9)</div>
+    <div class="q-text">객체를 스트링으로 변환하는 메소드는 <span class="blank-wrap"><input class="blank-input" data-answer="toString()" placeholder="?"></span>이다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_10">
+    <div class="q-num">5.1 — (10)</div>
+    <div class="q-text">메소드를 정의할 때 사용하는 매개변수를 <span class="blank-wrap"><input class="blank-input" data-answer="형식 매개변수" placeholder="?" style="width:130px"></span>라 부르고 호출할 때 사용하는 매개변수를 <span class="blank-wrap"><input class="blank-input" data-answer="실 매개변수" placeholder="?" style="width:120px"></span>라 부른다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_11">
+    <div class="q-num">5.1 — (11)</div>
+    <div class="q-text">시그네처란 메소드의 이름, 매개변수의 <span class="blank-wrap"><input class="blank-input" data-answer="개수" placeholder="?"></span>, 그리고 매개변수의 형을 의미한다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_12">
+    <div class="q-num">5.1 — (12)</div>
+    <div class="q-text">메소드가 중복된 경우, 호출 시 메소드의 구별은 <span class="blank-wrap"><input class="blank-input" data-answer="컴파일러" placeholder="?"></span>에 의해 행해진다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_13">
+    <div class="q-num">5.1 — (13)</div>
+    <div class="q-text">main() 메소드의 반환형은 항상 <span class="blank-wrap"><input class="blank-input" data-answer="void" placeholder="?"></span>이며, main 메소드가 속한 클래스 이름은 <span class="blank-wrap"><input class="blank-input" data-answer="소스 파일" placeholder="?" style="width:110px"></span>의 이름과 같아야 한다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_14">
+    <div class="q-num">5.1 — (14)</div>
+    <div class="q-text">메소드 내에서 변경된 값을 반영하고자 할 때에는 객체의 <span class="blank-wrap"><input class="blank-input" data-answer="참조" placeholder="?"></span>를 매개변수로 사용하여야 한다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_15">
+    <div class="q-num">5.1 — (15)</div>
+    <div class="q-text">생성자란 객체가 <span class="blank-wrap"><input class="blank-input" data-answer="new" placeholder="?"></span> 연산자에 의해 생성될 때 자동으로 불려지는 메소드이다. 생성자의 이름은 항상 <span class="blank-wrap"><input class="blank-input" data-answer="클래스" placeholder="?"></span>의 이름과 같으며 <span class="blank-wrap"><input class="blank-input" data-answer="반환형" placeholder="?"></span>을 명시하지 않는다. 주된 작업은 필드들의 <span class="blank-wrap"><input class="blank-input" data-answer="초기화" placeholder="?"></span>이다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_16">
+    <div class="q-num">5.1 — (16)</div>
+    <div class="q-text">생성자 내에서 <span class="blank-wrap"><input class="blank-input" data-answer="this" placeholder="?"></span>를 사용하여 다른 생성자를 명시적으로 호출할 수 있다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_17">
+    <div class="q-num">5.1 — (17)</div>
+    <div class="q-text">자바에서 생성된 모든 객체는 동적 기억 장소인 <span class="blank-wrap"><input class="blank-input" data-answer="힙(heap)" placeholder="?"></span>에 저장된다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_18">
+    <div class="q-num">5.1 — (18)</div>
+    <div class="q-text">정적 초기화문을 실행하는 순서는 <span class="blank-wrap"><input class="blank-input" data-answer="프로그램" placeholder="?"></span>에 존재하는 순서대로 수행된다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_19">
+    <div class="q-num">5.1 — (19)</div>
+    <div class="q-text">더 이상 참조되지 않는 객체는 <span class="blank-wrap"><input class="blank-input" data-answer="가비지 수집기" placeholder="?" style="width:120px"></span>에 의해 자동으로 회수된다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_20">
+    <div class="q-num">5.1 — (20)</div>
+    <div class="q-text">클래스 내에 정의된 클래스를 <span class="blank-wrap"><input class="blank-input" data-answer="중첩 클래스" placeholder="?" style="width:110px"></span> 또는 <span class="blank-wrap"><input class="blank-input" data-answer="내부 클래스" placeholder="?" style="width:110px"></span>라 부른다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_21">
+    <div class="q-num">5.1 — (21)</div>
+    <div class="q-text">중첩 클래스가 static이 아니면 반드시 외부 클래스의 객체를 통해서만 중첩 클래스의 <span class="blank-wrap"><input class="blank-input" data-answer="객체" placeholder="?"></span>를 생성할 수 있다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_22">
+    <div class="q-num">5.1 — (22)</div>
+    <div class="q-text">정적 중첩 클래스 내에는 <span class="blank-wrap"><input class="blank-input" data-answer="정적" placeholder="?"></span> 변수를 가질 수 있다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_23">
+    <div class="q-num">5.1 — (23)</div>
+    <div class="q-text">메소드나 혼합문에서 정의한 중첩 클래스를 <span class="blank-wrap"><input class="blank-input" data-answer="지역 중첩 클래스" placeholder="?" style="width:140px"></span>라고 한다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_24">
+    <div class="q-num">5.1 — (24)</div>
+    <div class="q-text"><span class="blank-wrap"><input class="blank-input" data-answer="익명 클래스" placeholder="?" style="width:110px"></span>는 메소드나 혼합문에서 클래스 정의와 객체 생성을 함께 할 수 있는 클래스이다.</div>
+  </div>
+  <div class="q-card" id="q_5_1_25">
+    <div class="q-num">5.1 — (25)</div>
+    <div class="q-text">구조체와 그에 따른 연산을 정의한 자료형을 <span class="blank-wrap"><input class="blank-input" data-answer="추상 자료형" placeholder="?" style="width:120px"></span>이라 부른다.</div>
+  </div>
+
+  <div class="part-title">5.2 객관식</div>
+
+  <div class="q-card" id="q_42_1">
+    <div class="q-num">5.2 — (1)</div>
+    <div class="q-text">클래스를 통하여 이룰 수 있는 객체 지향 개념은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_1"><span class="opt-num">①</span><span class="opt-text">자료 추상화</span></label>
+      <label class="mc-option"><input type="radio" name="q42_1"><span class="opt-num">②</span><span class="opt-text">상속성</span></label>
+      <label class="mc-option"><input type="radio" name="q42_1"><span class="opt-num">③</span><span class="opt-text">다형성</span></label>
+      <label class="mc-option"><input type="radio" name="q42_1"><span class="opt-num">④</span><span class="opt-text">유지 보수성</span></label>
+      <label class="mc-option"><input type="radio" name="q42_1"><span class="opt-num">⑤</span><span class="opt-text">융통성</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_2">
+    <div class="q-num">5.2 — (2)</div>
+    <div class="q-text">접근 수정자를 통하여 이룰 수 있는 객체 지향 개념은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_2"><span class="opt-num">①</span><span class="opt-text">자료 추상화</span></label>
+      <label class="mc-option"><input type="radio" name="q42_2"><span class="opt-num">②</span><span class="opt-text">상속성</span></label>
+      <label class="mc-option"><input type="radio" name="q42_2"><span class="opt-num">③</span><span class="opt-text">다형성</span></label>
+      <label class="mc-option"><input type="radio" name="q42_2"><span class="opt-num">④</span><span class="opt-text">재사용성</span></label>
+      <label class="mc-option"><input type="radio" name="q42_2"><span class="opt-num">⑤</span><span class="opt-text">정보 은닉화</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_3">
+    <div class="q-num">5.2 — (3)</div>
+    <div class="q-text">필드와 메소드의 접근 허용 정도를 나타내는 지정어가 <strong>아닌</strong> 것을 모두 고르시오.</div>
+    <div class="mc-options" data-multi="true">
+      <label class="mc-option"><input type="checkbox" name="q42_3"><span class="opt-num">①</span><span class="opt-text">public</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_3"><span class="opt-num">②</span><span class="opt-text">protected</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_3"><span class="opt-num">③</span><span class="opt-text">package</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_3"><span class="opt-num">④</span><span class="opt-text">private</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_3"><span class="opt-num">⑤</span><span class="opt-text">final</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_4">
+    <div class="q-num">5.2 — (4)</div>
+    <div class="q-text">필드에 쓸 수 있는 자격자는?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_4"><span class="opt-num">①</span><span class="opt-text">volatile</span></label>
+      <label class="mc-option"><input type="radio" name="q42_4"><span class="opt-num">②</span><span class="opt-text">synchronized</span></label>
+      <label class="mc-option"><input type="radio" name="q42_4"><span class="opt-num">③</span><span class="opt-text">native</span></label>
+      <label class="mc-option"><input type="radio" name="q42_4"><span class="opt-num">④</span><span class="opt-text">const</span></label>
+      <label class="mc-option"><input type="radio" name="q42_4"><span class="opt-num">⑤</span><span class="opt-text">abstract</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_5">
+    <div class="q-num">5.2 — (5)</div>
+    <div class="q-text">클래스 객체의 필드와 메소드의 참조 형태로 바른 것은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_5"><span class="opt-num">①</span><span class="opt-text">objectName->fieldName</span></label>
+      <label class="mc-option"><input type="radio" name="q42_5"><span class="opt-num">②</span><span class="opt-text">fieldName->objectName</span></label>
+      <label class="mc-option"><input type="radio" name="q42_5"><span class="opt-num">③</span><span class="opt-text">objectName.fieldName</span></label>
+      <label class="mc-option"><input type="radio" name="q42_5"><span class="opt-num">④</span><span class="opt-text">fieldName.objectName</span></label>
+      <label class="mc-option"><input type="radio" name="q42_5"><span class="opt-num">⑤</span><span class="opt-text">fieldName.methodName</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_6">
+    <div class="q-num">5.2 — (6)</div>
+    <div class="q-text">접근 수정자에 대한 접근 수준을 <strong>틀리게</strong> 표현한 것은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_6"><span class="opt-num">①</span><span class="opt-text">private로 선언된 필드는 같은 패키지 내의 다른 클래스에서 인식되지 않는다.</span></label>
+      <label class="mc-option"><input type="radio" name="q42_6"><span class="opt-num">②</span><span class="opt-text">package로 선언된 필드는 서브클래스에서 인식된다.</span></label>
+      <label class="mc-option"><input type="radio" name="q42_6"><span class="opt-num">③</span><span class="opt-text">protected로 선언된 필드는 같은 패키지 내의 다른 클래스에서 인식된다.</span></label>
+      <label class="mc-option"><input type="radio" name="q42_6"><span class="opt-num">④</span><span class="opt-text">public으로 선언된 필드는 모든 클래스에서 인식된다.</span></label>
+      <label class="mc-option"><input type="radio" name="q42_6"><span class="opt-num">⑤</span><span class="opt-text">public이나 protected로 선언된 필드는 모두 서브클래스에서 인식된다.</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_7">
+    <div class="q-num">5.2 — (7)</div>
+    <div class="q-text">자바 언어에서 main() 메소드의 매개변수의 자료형은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_7"><span class="opt-num">①</span><span class="opt-text">int</span></label>
+      <label class="mc-option"><input type="radio" name="q42_7"><span class="opt-num">②</span><span class="opt-text">char</span></label>
+      <label class="mc-option"><input type="radio" name="q42_7"><span class="opt-num">③</span><span class="opt-text">String</span></label>
+      <label class="mc-option"><input type="radio" name="q42_7"><span class="opt-num">④</span><span class="opt-text">Object</span></label>
+      <label class="mc-option"><input type="radio" name="q42_7"><span class="opt-num">⑤</span><span class="opt-text">void</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_8">
+    <div class="q-num">5.2 — (8)</div>
+    <div class="q-text">메소드의 시그니처에 해당되지 않는 것을 모두 고르시오.</div>
+    <div class="mc-options" data-multi="true">
+      <label class="mc-option"><input type="checkbox" name="q42_8"><span class="opt-num">①</span><span class="opt-text">매개변수의 개수</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_8"><span class="opt-num">②</span><span class="opt-text">매개변수의 형</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_8"><span class="opt-num">③</span><span class="opt-text">메소드의 이름</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_8"><span class="opt-num">④</span><span class="opt-text">메소드의 반환형</span></label>
+      <label class="mc-option"><input type="checkbox" name="q42_8"><span class="opt-num">⑤</span><span class="opt-text">매개변수의 이름</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_9">
+    <div class="q-num">5.2 — (9)</div>
+    <div class="q-text">자바 시스템에 의해 간접적으로 불려질 수 있는 메소드가 <strong>아닌</strong> 것은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_9"><span class="opt-num">①</span><span class="opt-text">run()</span></label>
+      <label class="mc-option"><input type="radio" name="q42_9"><span class="opt-num">②</span><span class="opt-text">toString()</span></label>
+      <label class="mc-option"><input type="radio" name="q42_9"><span class="opt-num">③</span><span class="opt-text">finalize()</span></label>
+      <label class="mc-option"><input type="radio" name="q42_9"><span class="opt-num">④</span><span class="opt-text">생성자</span></label>
+      <label class="mc-option"><input type="radio" name="q42_9"><span class="opt-num">⑤</span><span class="opt-text">start()</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+  <div class="q-card" id="q_42_10">
+    <div class="q-num">5.2 — (10)</div>
+    <div class="q-text">실행되는 순서가 맞는 것은?</div>
+    <div class="mc-options">
+      <label class="mc-option"><input type="radio" name="q42_10"><span class="opt-num">①</span><span class="opt-text">정적 초기화문 → 초기화문 → 생성자</span></label>
+      <label class="mc-option"><input type="radio" name="q42_10"><span class="opt-num">②</span><span class="opt-text">생성자 → 정적 초기화문 → 초기화문</span></label>
+      <label class="mc-option"><input type="radio" name="q42_10"><span class="opt-num">③</span><span class="opt-text">초기화문 → 정적 초기화문 → 생성자</span></label>
+      <label class="mc-option"><input type="radio" name="q42_10"><span class="opt-num">④</span><span class="opt-text">정적 초기화문 → 생성자 → 초기화문</span></label>
+      <label class="mc-option"><input type="radio" name="q42_10"><span class="opt-num">⑤</span><span class="opt-text">생성자 → 초기화문 → 정적 초기화문</span></label>
+    </div>
+    <div class="q-result"></div>
+  </div>
+</section>
+
+<!-- ====== CH6 ====== -->
+<section class="chapter-section" id="ch1">
+  <div class="section-title">6장 — 상속과 인터페이스 <span class="section-badge">6.1 빈칸 + 6.2 객관식</span></div>
+
+  <div class="part-title">6.1 빈칸 채우기</div>
+
+  <div class="q-card" id="q_6_1_1"><div class="q-num">6.1 — (1)</div><div class="q-text">클래스를 확장하여 새로운 클래스를 만들 수 있는 기능은 프로그램의 <span class="blank-wrap"><input class="blank-input" data-answer="재사용성" placeholder="?"></span>을 높일 수 있다.</div></div>
+  <div class="q-card" id="q_6_1_2"><div class="q-num">6.1 — (2)</div><div class="q-text">기존의 클래스를 <span class="blank-wrap"><input class="blank-input" data-answer="슈퍼클래스" placeholder="?"></span>라 부르고 새로 정의한 클래스를 <span class="blank-wrap"><input class="blank-input" data-answer="서브클래스" placeholder="?"></span>라 부른다.</div></div>
+  <div class="q-card" id="q_6_1_3"><div class="q-num">6.1 — (3)</div><div class="q-text">클래스 계층 구조에서 루트에 해당되는 클래스는 <span class="blank-wrap"><input class="blank-input" data-answer="Object" placeholder="?"></span>이다.</div></div>
+  <div class="q-card" id="q_6_1_4"><div class="q-num">6.1 — (4)</div><div class="q-text">슈퍼클래스의 필드가 숨겨진 경우 <span class="blank-wrap"><input class="blank-input" data-answer="super" placeholder="?"></span>라는 지정어를 사용하면 슈퍼클래스 필드를 참조할 수 있다.</div></div>
+  <div class="q-card" id="q_6_1_5"><div class="q-num">6.1 — (5)</div><div class="q-text">지정어 public과 <span class="blank-wrap"><input class="blank-input" data-answer="protected" placeholder="?"></span>를 사용하여 선언한 필드는 다른 패키지의 서브클래스에서 자유로이 참조할 수 있다.</div></div>
+  <div class="q-card" id="q_6_1_6"><div class="q-num">6.1 — (6)</div><div class="q-text">같은 이름의 메소드가 있을 때 시그니처가 다르면 <span class="blank-wrap"><input class="blank-input" data-answer="중복" placeholder="?"></span>이 되고 시그니처가 같으면 <span class="blank-wrap"><input class="blank-input" data-answer="재정의" placeholder="?"></span>가 된다.</div></div>
+  <div class="q-card" id="q_6_1_7"><div class="q-num">6.1 — (7)</div><div class="q-text">서브클래스의 생성자에서 슈퍼클래스의 생성자를 명시적으로 호출하는 형태는 <span class="blank-wrap"><input class="blank-input" data-answer="super( )" placeholder="?"></span>이다.</div></div>
+  <div class="q-card" id="q_6_1_8"><div class="q-num">6.1 — (8)</div><div class="q-text">필드, 생성자, 메소드 중에 서브클래스로 상속되지 않는 것은 <span class="blank-wrap"><input class="blank-input" data-answer="생성자" placeholder="?"></span>이다.</div></div>
+  <div class="q-card" id="q_6_1_9"><div class="q-num">6.1 — (9)</div><div class="q-text"><span class="blank-wrap"><input class="blank-input" data-answer="정적" placeholder="?"></span> 메소드와 <span class="blank-wrap"><input class="blank-input" data-answer="최종(final)" placeholder="?" style="width:115px"></span> 메소드는 재정의할 수 없다.</div></div>
+  <div class="q-card" id="q_6_1_10"><div class="q-num">6.1 — (10)</div><div class="q-text">실질적인 구현을 갖지 않고 메소드 선언만 있는 메소드를 <span class="blank-wrap"><input class="blank-input" data-answer="추상 메소드" placeholder="?" style="width:120px"></span>라 말한다.</div></div>
+  <div class="q-card" id="q_6_1_11"><div class="q-num">6.1 — (11)</div><div class="q-text">인터페이스란 상수와 구현되지 않은 메소드들만을 갖고 있는 순수한 <span class="blank-wrap"><input class="blank-input" data-answer="설계" placeholder="?"></span>의 표현이다.</div></div>
+  <div class="q-card" id="q_6_1_12"><div class="q-num">6.1 — (12)</div><div class="q-text">인터페이스에서 선언된 필드는 모두 내부적으로 public, static, <span class="blank-wrap"><input class="blank-input" data-answer="final" placeholder="?"></span>의 속성을 갖는다.</div></div>
+  <div class="q-card" id="q_6_1_13"><div class="q-num">6.1 — (13)</div><div class="q-text">인터페이스에서 선언된 메소드는 모두 내부적으로 <span class="blank-wrap"><input class="blank-input" data-answer="abstract" placeholder="?"></span>와 public 속성을 갖는다.</div></div>
+  <div class="q-card" id="q_6_1_14"><div class="q-num">6.1 — (14)</div><div class="q-text">인터페이스를 인터페이스로 상속할 때 사용하는 지정어는 <span class="blank-wrap"><input class="blank-input" data-answer="extends" placeholder="?"></span>이다.</div></div>
+  <div class="q-card" id="q_6_1_15"><div class="q-num">6.1 — (15)</div><div class="q-text">인터페이스를 이용하여 클래스를 정의할 때 사용하는 지정어는 <span class="blank-wrap"><input class="blank-input" data-answer="implements" placeholder="?"></span>이다.</div></div>
+  <div class="q-card" id="q_6_1_16"><div class="q-num">6.1 — (16)</div><div class="q-text">메소드를 상속받을 때 <span class="blank-wrap"><input class="blank-input" data-answer="시그니처(signature)" placeholder="?" style="width:160px"></span>가 다른 경우 중복되어 별개의 메소드가 된다.</div></div>
+  <div class="q-card" id="q_6_1_17"><div class="q-num">6.1 — (17)</div><div class="q-text">인터페이스와 <span class="blank-wrap"><input class="blank-input" data-answer="추상" placeholder="?"></span> 클래스는 모두 객체를 가질 수 없다.</div></div>
+  <div class="q-card" id="q_6_1_18"><div class="q-num">6.1 — (18)</div><div class="q-text">하나의 인터페이스가 여러 개의 인터페이스로부터 상속받는 것을 <span class="blank-wrap"><input class="blank-input" data-answer="다중상속" placeholder="?"></span>이라 부른다.</div></div>
+  <div class="q-card" id="q_6_1_19"><div class="q-num">6.1 — (19)</div><div class="q-text">같은 이름의 상수가 있을 때 <span class="blank-wrap"><input class="blank-input" data-answer="슈퍼인터페이스" placeholder="?" style="width:130px"></span>에 있는 상수는 숨겨진다. 숨겨진 상수를 참조하려면 <span class="blank-wrap"><input class="blank-input" data-answer="점(dot)" placeholder="?"></span> 연산자를 사용한다.</div></div>
+  <div class="q-card" id="q_6_1_20"><div class="q-num">6.1 — (20)</div><div class="q-text">메소드의 이름, 매개변수 개수, 매개변수 형이 같고 <span class="blank-wrap"><input class="blank-input" data-answer="반환형" placeholder="?"></span>이 다르면 에러이다.</div></div>
+  <div class="q-card" id="q_6_1_21"><div class="q-num">6.1 — (21)</div><div class="q-text">인터페이스의 모든 메소드들을 구현하지 않으면 그 클래스는 <span class="blank-wrap"><input class="blank-input" data-answer="추상 클래스" placeholder="?" style="width:120px"></span>가 된다.</div></div>
+  <div class="q-card" id="q_6_1_22"><div class="q-num">6.1 — (22)</div><div class="q-text"><span class="blank-wrap"><input class="blank-input" data-answer="슈퍼클래스" placeholder="?"></span>를 확장하고 동시에 인터페이스를 구현하여 클래스를 만들 수 있다.</div></div>
+  <div class="q-card" id="q_6_1_23"><div class="q-num">6.1 — (23)</div><div class="q-text">슈퍼클래스형을 서브클래스형으로 변환할 때에는 반드시 <span class="blank-wrap"><input class="blank-input" data-answer="캐스트 연산자" placeholder="?" style="width:130px"></span>를 사용해야 한다.</div></div>
+  <div class="q-card" id="q_6_1_24"><div class="q-num">6.1 — (24)</div><div class="q-text">메소드의 의미가 적용하는 객체에 따라 달라지는 것을 <span class="blank-wrap"><input class="blank-input" data-answer="다형성" placeholder="?"></span>이라 부른다.</div></div>
+
+  <div class="part-title">6.2 객관식</div>
+
+  <div class="q-card" id="q_62_1"><div class="q-num">6.2 — (1)</div><div class="q-text">자바의 확장 클래스를 통하여 이룰 수 있는 객체 지향 개념은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_1"><span class="opt-num">①</span><span class="opt-text">자료 추상화</span></label><label class="mc-option"><input type="radio" name="q62_1"><span class="opt-num">②</span><span class="opt-text">상속성</span></label><label class="mc-option"><input type="radio" name="q62_1"><span class="opt-num">③</span><span class="opt-text">다형성</span></label><label class="mc-option"><input type="radio" name="q62_1"><span class="opt-num">④</span><span class="opt-text">정보 은닉화</span></label><label class="mc-option"><input type="radio" name="q62_1"><span class="opt-num">⑤</span><span class="opt-text">융통성</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_2"><div class="q-num">6.2 — (2)</div><div class="q-text">슈퍼클래스에서 서브클래스로 상속되지 않는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_2"><span class="opt-num">①</span><span class="opt-text">필드</span></label><label class="mc-option"><input type="radio" name="q62_2"><span class="opt-num">②</span><span class="opt-text">생성자</span></label><label class="mc-option"><input type="radio" name="q62_2"><span class="opt-num">③</span><span class="opt-text">메소드</span></label><label class="mc-option"><input type="radio" name="q62_2"><span class="opt-num">④</span><span class="opt-text">상수</span></label><label class="mc-option"><input type="radio" name="q62_2"><span class="opt-num">⑤</span><span class="opt-text">모두 상속된다</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_3"><div class="q-num">6.2 — (3)</div><div class="q-text">클래스의 상속으로 얻을 수 있는 가장 큰 장점은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_3"><span class="opt-num">①</span><span class="opt-text">이식성</span></label><label class="mc-option"><input type="radio" name="q62_3"><span class="opt-num">②</span><span class="opt-text">융통성</span></label><label class="mc-option"><input type="radio" name="q62_3"><span class="opt-num">③</span><span class="opt-text">효율성</span></label><label class="mc-option"><input type="radio" name="q62_3"><span class="opt-num">④</span><span class="opt-text">유지 보수성</span></label><label class="mc-option"><input type="radio" name="q62_3"><span class="opt-num">⑤</span><span class="opt-text">재사용성</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_4"><div class="q-num">6.2 — (4)</div><div class="q-text">슈퍼클래스를 이용하여 확장 클래스를 정의하는 형태로 맞는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_4"><span class="opt-num">①</span><span class="opt-text">class extends SubClassName SuperClassName { }</span></label><label class="mc-option"><input type="radio" name="q62_4"><span class="opt-num">②</span><span class="opt-text">class extends SuperClassName SubClassName { }</span></label><label class="mc-option"><input type="radio" name="q62_4"><span class="opt-num">③</span><span class="opt-text">class SubClassName extends SuperClassName { }</span></label><label class="mc-option"><input type="radio" name="q62_4"><span class="opt-num">④</span><span class="opt-text">class SuperClassName extends SubClassName { }</span></label><label class="mc-option"><input type="radio" name="q62_4"><span class="opt-num">⑤</span><span class="opt-text">extends class SuperClassName SubClassName { }</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_5"><div class="q-num">6.2 — (5)</div><div class="q-text">SubClass extends SuperClass에서 SubClass의 필드와 메소드의 개수는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_5"><span class="opt-num">①</span><span class="opt-text">필드 1개, 메소드 1개</span></label><label class="mc-option"><input type="radio" name="q62_5"><span class="opt-num">②</span><span class="opt-text">필드 1개, 메소드 2개</span></label><label class="mc-option"><input type="radio" name="q62_5"><span class="opt-num">③</span><span class="opt-text">필드 2개, 메소드 1개</span></label><label class="mc-option"><input type="radio" name="q62_5"><span class="opt-num">④</span><span class="opt-text">필드 2개, 메소드 2개</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_6"><div class="q-num">6.2 — (6)</div><div class="q-text">서브클래스에서 재정의되지 못하게 할 때 사용하는 지정어는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_6"><span class="opt-num">①</span><span class="opt-text">static</span></label><label class="mc-option"><input type="radio" name="q62_6"><span class="opt-num">②</span><span class="opt-text">volatile</span></label><label class="mc-option"><input type="radio" name="q62_6"><span class="opt-num">③</span><span class="opt-text">private</span></label><label class="mc-option"><input type="radio" name="q62_6"><span class="opt-num">④</span><span class="opt-text">final</span></label><label class="mc-option"><input type="radio" name="q62_6"><span class="opt-num">⑤</span><span class="opt-text">const</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_7"><div class="q-num">6.2 — (7)</div><div class="q-text">서브클래스의 생성자가 실행되는 순서는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_7"><span class="opt-num">①</span><span class="opt-text">필드 초기화 → 슈퍼클래스 생성자 → 생성자 몸체</span></label><label class="mc-option"><input type="radio" name="q62_7"><span class="opt-num">②</span><span class="opt-text">생성자 몸체 → 필드 초기화 → 슈퍼클래스 생성자</span></label><label class="mc-option"><input type="radio" name="q62_7"><span class="opt-num">③</span><span class="opt-text">슈퍼클래스 생성자 → 필드 초기화 → 생성자 몸체</span></label><label class="mc-option"><input type="radio" name="q62_7"><span class="opt-num">④</span><span class="opt-text">필드 초기화 → 생성자 몸체 → 슈퍼클래스 생성자</span></label><label class="mc-option"><input type="radio" name="q62_7"><span class="opt-num">⑤</span><span class="opt-text">슈퍼클래스 생성자 → 생성자 몸체 → 필드 초기화</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_8"><div class="q-num">6.2 — (8)</div><div class="q-text">재정의할 수 있는 메소드를 모두 고르시오.</div>
+    <div class="mc-options" data-multi="true"><label class="mc-option"><input type="checkbox" name="q62_8"><span class="opt-num">①</span><span class="opt-text">정적 메소드</span></label><label class="mc-option"><input type="checkbox" name="q62_8"><span class="opt-num">②</span><span class="opt-text">추상 메소드</span></label><label class="mc-option"><input type="checkbox" name="q62_8"><span class="opt-num">③</span><span class="opt-text">최종 메소드</span></label><label class="mc-option"><input type="checkbox" name="q62_8"><span class="opt-num">④</span><span class="opt-text">네이티브 메소드</span></label><label class="mc-option"><input type="checkbox" name="q62_8"><span class="opt-num">⑤</span><span class="opt-text">인스턴스 메소드</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_9"><div class="q-num">6.2 — (9)</div><div class="q-text">실질적인 구현을 갖지 않고 선언만 있는 메소드를 무엇이라 부르는가?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_9"><span class="opt-num">①</span><span class="opt-text">정적 메소드</span></label><label class="mc-option"><input type="radio" name="q62_9"><span class="opt-num">②</span><span class="opt-text">추상 메소드</span></label><label class="mc-option"><input type="radio" name="q62_9"><span class="opt-num">③</span><span class="opt-text">최종 메소드</span></label><label class="mc-option"><input type="radio" name="q62_9"><span class="opt-num">④</span><span class="opt-text">동기화 메소드</span></label><label class="mc-option"><input type="radio" name="q62_9"><span class="opt-num">⑤</span><span class="opt-text">네이티브 메소드</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_10"><div class="q-num">6.2 — (10)</div><div class="q-text">자바에서 인터페이스를 제공하는 이유는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_10"><span class="opt-num">①</span><span class="opt-text">클래스 내에 상수를 정의할 수 없기 때문에</span></label><label class="mc-option"><input type="radio" name="q62_10"><span class="opt-num">②</span><span class="opt-text">클래스 사이에 형 변환이 안 되기 때문에</span></label><label class="mc-option"><input type="radio" name="q62_10"><span class="opt-num">③</span><span class="opt-text">클래스가 다중 상속이 안 되기 때문에</span></label><label class="mc-option"><input type="radio" name="q62_10"><span class="opt-num">④</span><span class="opt-text">클래스 내에 클래스를 정의할 수 없기 때문에</span></label><label class="mc-option"><input type="radio" name="q62_10"><span class="opt-num">⑤</span><span class="opt-text">클래스 내에 추상 메소드를 정의할 수 없기 때문에</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_11"><div class="q-num">6.2 — (11)</div><div class="q-text">인터페이스 내에서 정의할 수 있는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_11"><span class="opt-num">①</span><span class="opt-text">필드</span></label><label class="mc-option"><input type="radio" name="q62_11"><span class="opt-num">②</span><span class="opt-text">상수</span></label><label class="mc-option"><input type="radio" name="q62_11"><span class="opt-num">③</span><span class="opt-text">생성자</span></label><label class="mc-option"><input type="radio" name="q62_11"><span class="opt-num">④</span><span class="opt-text">메소드</span></label><label class="mc-option"><input type="radio" name="q62_11"><span class="opt-num">⑤</span><span class="opt-text">모두 정의할 수 없다</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_12"><div class="q-num">6.2 — (12)</div><div class="q-text">인터페이스에서 선언된 메소드는 내부적으로 어떤 메소드인가?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_12"><span class="opt-num">①</span><span class="opt-text">public 메소드</span></label><label class="mc-option"><input type="radio" name="q62_12"><span class="opt-num">②</span><span class="opt-text">static 메소드</span></label><label class="mc-option"><input type="radio" name="q62_12"><span class="opt-num">③</span><span class="opt-text">final 메소드</span></label><label class="mc-option"><input type="radio" name="q62_12"><span class="opt-num">④</span><span class="opt-text">native 메소드</span></label><label class="mc-option"><input type="radio" name="q62_12"><span class="opt-num">⑤</span><span class="opt-text">synchronized 메소드</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_13"><div class="q-num">6.2 — (13)</div><div class="q-text">인터페이스가 인터페이스로부터 상속받을 때 사용하는 지정어는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_13"><span class="opt-num">①</span><span class="opt-text">extend</span></label><label class="mc-option"><input type="radio" name="q62_13"><span class="opt-num">②</span><span class="opt-text">extends</span></label><label class="mc-option"><input type="radio" name="q62_13"><span class="opt-num">③</span><span class="opt-text">implement</span></label><label class="mc-option"><input type="radio" name="q62_13"><span class="opt-num">④</span><span class="opt-text">implements</span></label><label class="mc-option"><input type="radio" name="q62_13"><span class="opt-num">⑤</span><span class="opt-text">inherit</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_14"><div class="q-num">6.2 — (14)</div><div class="q-text">인터페이스 몸체에서 사용할 수 있는 선언 수정자는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_14"><span class="opt-num">①</span><span class="opt-text">private</span></label><label class="mc-option"><input type="radio" name="q62_14"><span class="opt-num">②</span><span class="opt-text">protected</span></label><label class="mc-option"><input type="radio" name="q62_14"><span class="opt-num">③</span><span class="opt-text">volatile</span></label><label class="mc-option"><input type="radio" name="q62_14"><span class="opt-num">④</span><span class="opt-text">synchronized</span></label><label class="mc-option"><input type="radio" name="q62_14"><span class="opt-num">⑤</span><span class="opt-text">final</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_15"><div class="q-num">6.2 — (15)</div><div class="q-text">자바에서 다중 상속이 가능한 프로그램 단위는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_15"><span class="opt-num">①</span><span class="opt-text">퍼블릭 메소드</span></label><label class="mc-option"><input type="radio" name="q62_15"><span class="opt-num">②</span><span class="opt-text">클래스</span></label><label class="mc-option"><input type="radio" name="q62_15"><span class="opt-num">③</span><span class="opt-text">인터페이스</span></label><label class="mc-option"><input type="radio" name="q62_15"><span class="opt-num">④</span><span class="opt-text">패키지</span></label><label class="mc-option"><input type="radio" name="q62_15"><span class="opt-num">⑤</span><span class="opt-text">모듈</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_16"><div class="q-num">6.2 — (16)</div><div class="q-text">인터페이스에 관한 내용 중 바른 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_16"><span class="opt-num">①</span><span class="opt-text">인터페이스도 클래스와 마찬가지로 객체를 가질 수 있다.</span></label><label class="mc-option"><input type="radio" name="q62_16"><span class="opt-num">②</span><span class="opt-text">한 개의 인터페이스만을 상속받을 수 있다.</span></label><label class="mc-option"><input type="radio" name="q62_16"><span class="opt-num">③</span><span class="opt-text">인터페이스를 이용하여 다른 인터페이스를 구현할 수 있다.</span></label><label class="mc-option"><input type="radio" name="q62_16"><span class="opt-num">④</span><span class="opt-text">매개변수의 자료형으로 인터페이스형을 사용할 수 있다.</span></label><label class="mc-option"><input type="radio" name="q62_16"><span class="opt-num">⑤</span><span class="opt-text">인터페이스를 구현한 클래스는 반드시 추상 클래스가 된다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_17"><div class="q-num">6.2 — (17)</div><div class="q-text">다이아몬드 상속으로 <strong>틀린</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_17"><span class="opt-num">①</span><span class="opt-text">interface W{} / interface X extends W{} / class Y implements W{} / class Z extends Y implements X{}</span></label><label class="mc-option"><input type="radio" name="q62_17"><span class="opt-num">②</span><span class="opt-text">interface W{} / interface X extends W{} / interface Y extends W{} / class Z implements X,Y{}</span></label><label class="mc-option"><input type="radio" name="q62_17"><span class="opt-num">③</span><span class="opt-text">interface W{} / class X implements W{} / class Y implements W{} / class Z implements X,Y{}</span></label><label class="mc-option"><input type="radio" name="q62_17"><span class="opt-num">④</span><span class="opt-text">interface W{} / class X implements W{} / interface Y extends W{} / class Z extends X implements Y{}</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_18"><div class="q-num">6.2 — (18)</div><div class="q-text">인터페이스에서 상수 상속에 대한 설명 중 맞는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_18"><span class="opt-num">①</span><span class="opt-text">인터페이스 내에 있는 상수는 상속이 되지 않는다.</span></label><label class="mc-option"><input type="radio" name="q62_18"><span class="opt-num">②</span><span class="opt-text">같은 이름의 상수는 확장된 인터페이스에서 사용할 수 없다.</span></label><label class="mc-option"><input type="radio" name="q62_18"><span class="opt-num">③</span><span class="opt-text">다중 상속 시에, 같은 이름의 상수는 모호해지므로 사용할 수 없다.</span></label><label class="mc-option"><input type="radio" name="q62_18"><span class="opt-num">④</span><span class="opt-text">같은 이름의 상수는 새로운 값을 갖게 된다.</span></label><label class="mc-option"><input type="radio" name="q62_18"><span class="opt-num">⑤</span><span class="opt-text">같은 이름의 상수는 상수끼리 더한 값을 갖게 된다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_19"><div class="q-num">6.2 — (19)</div><div class="q-text">인터페이스와 추상 클래스의 설명 중 맞는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_19"><span class="opt-num">①</span><span class="opt-text">인터페이스는 다중 상속을 지원하나 추상 클래스는 단일 상속만 가능하다.</span></label><label class="mc-option"><input type="radio" name="q62_19"><span class="opt-num">②</span><span class="opt-text">인터페이스는 객체를 가질 수 없지만 추상 클래스는 객체를 가질 수 있다.</span></label><label class="mc-option"><input type="radio" name="q62_19"><span class="opt-num">③</span><span class="opt-text">인터페이스는 객체를 가질 수 있지만 추상 클래스는 객체를 가질 수 없다.</span></label><label class="mc-option"><input type="radio" name="q62_19"><span class="opt-num">④</span><span class="opt-text">인터페이스는 메소드 선언만 있을 수 있고 추상 클래스는 오직 추상 메소드만 가질 수 있다.</span></label><label class="mc-option"><input type="radio" name="q62_19"><span class="opt-num">⑤</span><span class="opt-text">인터페이스는 메소드 정의를 가질 수 있지만 추상 클래스는 오직 메소드 선언만을 가질 수 있다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_62_20"><div class="q-num">6.2 — (20)</div><div class="q-text">클래스의 계층 구조에서 올바른 내용은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q62_20"><span class="opt-num">①</span><span class="opt-text">상위 계층에 있는 클래스일수록 특정한 응용에 적합한 클래스이다.</span></label><label class="mc-option"><input type="radio" name="q62_20"><span class="opt-num">②</span><span class="opt-text">상위 계층으로 갈수록 추상 클래스가 많다.</span></label><label class="mc-option"><input type="radio" name="q62_20"><span class="opt-num">③</span><span class="opt-text">하위 계층으로 갈수록 좀더 일반적인 클래스이다.</span></label><label class="mc-option"><input type="radio" name="q62_20"><span class="opt-num">④</span><span class="opt-text">하위 계층에 있는 메소드가 상위 계층에 있는 메소드를 재정의한다.</span></label><label class="mc-option"><input type="radio" name="q62_20"><span class="opt-num">⑤</span><span class="opt-text">하위 계층에 있는 클래스일수록 공통적인 특성을 갖는다.</span></label></div><div class="q-result"></div></div>
+</section>
+
+<!-- ====== CH9 ====== -->
+<section class="chapter-section" id="ch2">
+  <div class="section-title">9장 — 예외처리 <span class="section-badge">9.1 빈칸 + 9.2 객관식</span></div>
+  <div class="part-title">9.1 빈칸 채우기</div>
+  <div class="q-card"><div class="q-num">9.1 — (1)</div><div class="q-text">예외를 적절히 처리할 수 있는 <span class="blank-wrap"><input class="blank-input" data-answer="예외 처리기" placeholder="?" style="width:120px"></span>를 프로그래머가 직접 작성하는 것이다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (2)</div><div class="q-text">시스템에 의해 묵시적으로 생성되는 <span class="blank-wrap"><input class="blank-input" data-answer="시스템 정의 예외" placeholder="?" style="width:140px"></span>와 프로그래머에 의해 의도적으로 야기되는 <span class="blank-wrap"><input class="blank-input" data-answer="프로그래머 정의 예외" placeholder="?" style="width:155px"></span>가 있다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (3)</div><div class="q-text">예외가 발생하는 경우는 <span class="blank-wrap"><input class="blank-input" data-answer="시스템" placeholder="?"></span>에 의해 묵시적으로 일어나는 경우와 <span class="blank-wrap"><input class="blank-input" data-answer="프로그래머" placeholder="?"></span>에 의해 명시적으로 일으키는 방법이 있다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (4)</div><div class="q-text">컴파일러에 의해 예외 처리기의 유무를 검사하는데 따라 <span class="blank-wrap"><input class="blank-input" data-answer="검사된 예외" placeholder="?" style="width:120px"></span>와 <span class="blank-wrap"><input class="blank-input" data-answer="검사되지 않은 예외" placeholder="?" style="width:150px"></span>가 있다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (5)</div><div class="q-text">자바에서 예외를 검사하고 처리하는데 사용하는 구문은 <span class="blank-wrap"><input class="blank-input" data-answer="try-catch-finally" placeholder="?" style="width:150px"></span>이다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (6)</div><div class="q-text">프로그래머가 예외를 처리하지 않는다면 <span class="blank-wrap"><input class="blank-input" data-answer="디폴트 예외 처리기" placeholder="?" style="width:155px"></span>에 의해 처리된다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (7)</div><div class="q-text">예외 처리기를 포함하고 있는 <span class="blank-wrap"><input class="blank-input" data-answer="블록" placeholder="?"></span> 내부의 다음 문장부터 실행이 계속된다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (8)</div><div class="q-text">예외를 호출한 메소드로 보내어 처리하도록 하는 행위를 예외의 <span class="blank-wrap"><input class="blank-input" data-answer="전파" placeholder="?"></span>라 한다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (9)</div><div class="q-text">메소드의 외부로 전파될 수 있는 예외를 선언하기 위해 <span class="blank-wrap"><input class="blank-input" data-answer="throws" placeholder="?"></span> 절을 사용한다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (10)</div><div class="q-text">예외가 발생할 때 필요한 정보를 <span class="blank-wrap"><input class="blank-input" data-answer="예외 처리기" placeholder="?" style="width:120px"></span>에 전달할 수 있다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (11)</div><div class="q-text">프로그램이 올바르게 실행되는 필요한 조건을 선언하는 것을 <span class="blank-wrap"><input class="blank-input" data-answer="단정" placeholder="?"></span>이라 한다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (12)</div><div class="q-text">단정을 선언하는 방법은 조건만 명시하는 방법과 추가적으로 <span class="blank-wrap"><input class="blank-input" data-answer="문자열" placeholder="?"></span>를 기술하는 방법이 있다.</div></div>
+  <div class="q-card"><div class="q-num">9.1 — (13)</div><div class="q-text">단정 조건을 검사할 것인가의 여부는 자바 가상기계의 <span class="blank-wrap"><input class="blank-input" data-answer="옵션" placeholder="?"></span>으로 준다.</div></div>
+
+  <div class="part-title">9.2 객관식</div>
+  <div class="q-card" id="q_92_1"><div class="q-num">9.2 — (1)</div><div class="q-text">예외에 대한 설명 중 <strong>틀린</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_1"><span class="opt-num">①</span><span class="opt-text">자바는 예외 처리를 위한 방법을 언어 시스템에서 제공함으로써 신뢰성을 높일 수 있다.</span></label><label class="mc-option"><input type="radio" name="q92_1"><span class="opt-num">②</span><span class="opt-text">예외의 종류에는 시스템 정의 예외와 프로그래머 정의 예외가 있다.</span></label><label class="mc-option"><input type="radio" name="q92_1"><span class="opt-num">③</span><span class="opt-text">IndexOutOfBoundsException, ArrayStoreException 등은 프로그래머 정의 예외이다.</span></label><label class="mc-option"><input type="radio" name="q92_1"><span class="opt-num">④</span><span class="opt-text">프로그래머에 의해 의도적으로 예외를 발생시킬 때 throw 구문을 사용한다.</span></label><label class="mc-option"><input type="radio" name="q92_1"><span class="opt-num">⑤</span><span class="opt-text">throw 구문을 사용하여 시스템 정의 예외를 명시적으로 발생시킬 수 있다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_2"><div class="q-num">9.2 — (2)</div><div class="q-text">자바에서 예외를 검사하고 처리하는 데 사용되는 구문은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_2"><span class="opt-num">①</span><span class="opt-text">synchronized 문</span></label><label class="mc-option"><input type="radio" name="q92_2"><span class="opt-num">②</span><span class="opt-text">switch 문</span></label><label class="mc-option"><input type="radio" name="q92_2"><span class="opt-num">③</span><span class="opt-text">throw 문</span></label><label class="mc-option"><input type="radio" name="q92_2"><span class="opt-num">④</span><span class="opt-text">try-catch-finally 문</span></label><label class="mc-option"><input type="radio" name="q92_2"><span class="opt-num">⑤</span><span class="opt-text">native 문</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_3"><div class="q-num">9.2 — (3)</div><div class="q-text">Exception 클래스의 슈퍼클래스는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_3"><span class="opt-num">①</span><span class="opt-text">Error</span></label><label class="mc-option"><input type="radio" name="q92_3"><span class="opt-num">②</span><span class="opt-text">Throwable</span></label><label class="mc-option"><input type="radio" name="q92_3"><span class="opt-num">③</span><span class="opt-text">RuntimeException</span></label><label class="mc-option"><input type="radio" name="q92_3"><span class="opt-num">④</span><span class="opt-text">CheckedException</span></label><label class="mc-option"><input type="radio" name="q92_3"><span class="opt-num">⑤</span><span class="opt-text">UncheckedException</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_4"><div class="q-num">9.2 — (4)</div><div class="q-text">자바에서 예외를 인위적으로 일으킬 때 사용하는 지정어는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_4"><span class="opt-num">①</span><span class="opt-text">throw</span></label><label class="mc-option"><input type="radio" name="q92_4"><span class="opt-num">②</span><span class="opt-text">finally</span></label><label class="mc-option"><input type="radio" name="q92_4"><span class="opt-num">③</span><span class="opt-text">raise</span></label><label class="mc-option"><input type="radio" name="q92_4"><span class="opt-num">④</span><span class="opt-text">call</span></label><label class="mc-option"><input type="radio" name="q92_4"><span class="opt-num">⑤</span><span class="opt-text">invoke</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_5"><div class="q-num">9.2 — (5)</div><div class="q-text">CheckedException은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_5"><span class="opt-num">①</span><span class="opt-text">NullPointerException</span></label><label class="mc-option"><input type="radio" name="q92_5"><span class="opt-num">②</span><span class="opt-text">ArrayStoreException</span></label><label class="mc-option"><input type="radio" name="q92_5"><span class="opt-num">③</span><span class="opt-text">UserException</span></label><label class="mc-option"><input type="radio" name="q92_5"><span class="opt-num">④</span><span class="opt-text">SecurityException</span></label><label class="mc-option"><input type="radio" name="q92_5"><span class="opt-num">⑤</span><span class="opt-text">InterruptedException</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_6"><div class="q-num">9.2 — (6)</div><div class="q-text">표준 검사된 예외는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_6"><span class="opt-num">①</span><span class="opt-text">NullPointerException</span></label><label class="mc-option"><input type="radio" name="q92_6"><span class="opt-num">②</span><span class="opt-text">IndexOutOfBoundsException</span></label><label class="mc-option"><input type="radio" name="q92_6"><span class="opt-num">③</span><span class="opt-text">SecurityException</span></label><label class="mc-option"><input type="radio" name="q92_6"><span class="opt-num">④</span><span class="opt-text">InterruptedException</span></label><label class="mc-option"><input type="radio" name="q92_6"><span class="opt-num">⑤</span><span class="opt-text">RuntimeException</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_7"><div class="q-num">9.2 — (7)</div><div class="q-text">예외를 전파하는 이유는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_7"><span class="opt-num">①</span><span class="opt-text">예외 처리 코드의 분산을 막을 수 있기 때문이다.</span></label><label class="mc-option"><input type="radio" name="q92_7"><span class="opt-num">②</span><span class="opt-text">시스템 정의 예외는 자바 시스템에서 처리해야 하기 때문이다.</span></label><label class="mc-option"><input type="radio" name="q92_7"><span class="opt-num">③</span><span class="opt-text">모든 메소드 내에 try-catch-finally 문을 사용할 수 없기 때문이다.</span></label><label class="mc-option"><input type="radio" name="q92_7"><span class="opt-num">④</span><span class="opt-text">사용자 정의 예외는 다룰 때 예외 처리기를 사용해야 하기 때문이다.</span></label><label class="mc-option"><input type="radio" name="q92_7"><span class="opt-num">⑤</span><span class="opt-text">예외를 부분적으로 처리한 후 재발시켜야 하기 때문이다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_8"><div class="q-num">9.2 — (8)</div><div class="q-text">단정 조건이 거짓일 때 발생하는 예외는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_8"><span class="opt-num">①</span><span class="opt-text">NullPointerException</span></label><label class="mc-option"><input type="radio" name="q92_8"><span class="opt-num">②</span><span class="opt-text">RuntimeException</span></label><label class="mc-option"><input type="radio" name="q92_8"><span class="opt-num">③</span><span class="opt-text">SecurityException</span></label><label class="mc-option"><input type="radio" name="q92_8"><span class="opt-num">④</span><span class="opt-text">InterruptedException</span></label><label class="mc-option"><input type="radio" name="q92_8"><span class="opt-num">⑤</span><span class="opt-text">AssertionError</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_9"><div class="q-num">9.2 — (9)</div><div class="q-text">단정에 관한 설명 중 맞는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_9"><span class="opt-num">①</span><span class="opt-text">단정 조건이 거짓인 경우에는 프로그램의 실행이 중단된다.</span></label><label class="mc-option"><input type="radio" name="q92_9"><span class="opt-num">②</span><span class="opt-text">단정 선언에 명시하는 식은 반드시 조건식이어야 한다.</span></label><label class="mc-option"><input type="radio" name="q92_9"><span class="opt-num">③</span><span class="opt-text">단정에 있는 식은 실행 시에 반드시 검사된다.</span></label><label class="mc-option"><input type="radio" name="q92_9"><span class="opt-num">④</span><span class="opt-text">단정을 사용하는 이유는 프로그램의 실행 속도를 개선하기 위한 것이다.</span></label><label class="mc-option"><input type="radio" name="q92_9"><span class="opt-num">⑤</span><span class="opt-text">단정과 예외를 동시에 사용할 수 없다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_92_10"><div class="q-num">9.2 — (10)</div><div class="q-text">예외와 단정을 사용하는 이유는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q92_10"><span class="opt-num">①</span><span class="opt-text">프로그램의 구조를 체계적으로 만들기 위해.</span></label><label class="mc-option"><input type="radio" name="q92_10"><span class="opt-num">②</span><span class="opt-text">프로그램의 문법적인 에러를 줄이기 위해.</span></label><label class="mc-option"><input type="radio" name="q92_10"><span class="opt-num">③</span><span class="opt-text">프로그램을 모듈화하게 작성하기 위해.</span></label><label class="mc-option"><input type="radio" name="q92_10"><span class="opt-num">④</span><span class="opt-text">프로그램의 실행 속도를 개선하기 위해.</span></label><label class="mc-option"><input type="radio" name="q92_10"><span class="opt-num">⑤</span><span class="opt-text">프로그램의 신뢰성을 향상하기 위해.</span></label></div><div class="q-result"></div></div>
+</section>
+
+<!-- ====== CH10 ====== -->
+<section class="chapter-section" id="ch3">
+  <div class="section-title">10장 — 제네릭과 어노테이션 <span class="section-badge">10.1 빈칸 + 10.2 객관식</span></div>
+  <div class="part-title">10.1 빈칸 채우기</div>
+  <div class="q-card"><div class="q-num">10.1 — (1)</div><div class="q-text">자바에서 제네릭 프로그래밍의 단위에는 클래스와 <span class="blank-wrap"><input class="blank-input" data-answer="인터페이스" placeholder="?"></span>, 그리고 메소드가 있다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (2)</div><div class="q-text">제네릭은 프로그램의 신뢰성을 높이고 <span class="blank-wrap"><input class="blank-input" data-answer="알고리즘" placeholder="?"></span>의 일관적인 사용을 가능하게 한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (3)</div><div class="q-text">제네릭 프로그래밍에서 형 검사는 <span class="blank-wrap"><input class="blank-input" data-answer="컴파일 시간" placeholder="?" style="width:120px"></span>에 이루어진다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (4)</div><div class="q-text">제네릭 기능이 없는 이전 자바에서 제네릭처럼 사용하기 위해 제공된 형을 <span class="blank-wrap"><input class="blank-input" data-answer="로우형" placeholder="?"></span>이라고 부른다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (5)</div><div class="q-text">형 매개변수는 <span class="blank-wrap"><input class="blank-input" data-answer="<" placeholder="?"></span>와 <span class="blank-wrap"><input class="blank-input" data-answer=">" placeholder="?"></span> 사이에 명칭을 결합하여 사용한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (6)</div><div class="q-text">제네릭 메소드는 <span class="blank-wrap"><input class="blank-input" data-answer="메소드 수정자" placeholder="?" style="width:130px"></span>와 <span class="blank-wrap"><input class="blank-input" data-answer="반환형" placeholder="?"></span> 사이에 형 매개변수를 삽입함으로 정의된다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (7)</div><div class="q-text">형 매개변수의 이름이 같을 경우 형 매개변수가 <span class="blank-wrap"><input class="blank-input" data-answer="중첩" placeholder="?"></span>되었다고 말한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (8)</div><div class="q-text">제네릭 클래스는 <span class="blank-wrap"><input class="blank-input" data-answer="객체 생성" placeholder="?" style="width:110px"></span> 시에 형 매개변수를 전달받고 제네릭 메소드는 <span class="blank-wrap"><input class="blank-input" data-answer="메소드 호출" placeholder="?" style="width:110px"></span> 시에 형 매개변수가 결정된다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (9)</div><div class="q-text">형 매개변수의 자료형을 특별히 제한하는 이유는 프로그램의 <span class="blank-wrap"><input class="blank-input" data-answer="신뢰성" placeholder="?"></span> 때문이다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (10)</div><div class="q-text">어노테이션은 프로그램 단위에 다양한 응용에 사용할 수 있는 <span class="blank-wrap"><input class="blank-input" data-answer="추가 정보" placeholder="?" style="width:110px"></span>를 제공하는 방법이다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (11)</div><div class="q-text">어노테이션은 <span class="blank-wrap"><input class="blank-input" data-answer="@" placeholder="?"></span> 기호와 <span class="blank-wrap"><input class="blank-input" data-answer="어노테이션" placeholder="?"></span> 이름을 이용하여 사용한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (12)</div><div class="q-text">JDK에서는 어노테이션의 효과적인 처리를 위해 <span class="blank-wrap"><input class="blank-input" data-answer="APT(Annotation Processing Tool)" placeholder="?" style="width:230px"></span>를 제공한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (13)</div><div class="q-text">어노테이션은 원소의 개수에 따라 <span class="blank-wrap"><input class="blank-input" data-answer="마커 어노테이션" placeholder="?" style="width:140px"></span>, <span class="blank-wrap"><input class="blank-input" data-answer="단원소 어노테이션" placeholder="?" style="width:155px"></span>, 그리고 <span class="blank-wrap"><input class="blank-input" data-answer="일반 어노테이션" placeholder="?" style="width:135px"></span>으로 구분한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (14)</div><div class="q-text">앞으로 사라질 수 있다는 것을 경고하기 위해 사용하는 어노테이션은 <span class="blank-wrap"><input class="blank-input" data-answer="Deprecated" placeholder="?"></span>이다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (15)</div><div class="q-text">Target 어노테이션의 원소가 가질 수 있는 <span class="blank-wrap"><input class="blank-input" data-answer="ElementType" placeholder="?"></span>형 상수의 개수는 <span class="blank-wrap"><input class="blank-input" data-answer="8" placeholder="?"></span>개이다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (16)</div><div class="q-text">어노테이션 정보의 존재 범위를 결정하는 어노테이션은 <span class="blank-wrap"><input class="blank-input" data-answer="Retention" placeholder="?"></span>이며 <span class="blank-wrap"><input class="blank-input" data-answer="RetentionPolicy" placeholder="?"></span>의 상수로 표시한다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (17)</div><div class="q-text">어노테이션 메소드의 기본 값은 <span class="blank-wrap"><input class="blank-input" data-answer="RetentionPolicy.CLASS" placeholder="?" style="width:180px"></span>이므로 실행 시각에 어노테이션의 값을 얻어올 수 없다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (18)</div><div class="q-text">어노테이션 형을 정의하는 방법은 '@' 문자를 붙이는 것 외에는 기본적으로 <span class="blank-wrap"><input class="blank-input" data-answer="인터페이스" placeholder="?"></span>를 선언하는 것과 동일하다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (19)</div><div class="q-text">어노테이션 형 정의에서, 원소의 선언은 <span class="blank-wrap"><input class="blank-input" data-answer="메소드 원형" placeholder="?" style="width:110px"></span>을 선언하는 방식과 유사하다.</div></div>
+  <div class="q-card"><div class="q-num">10.1 — (20)</div><div class="q-text">사용자 정의 어노테이션 형을 사용하는 방법은 <span class="blank-wrap"><input class="blank-input" data-answer="시스템 정의" placeholder="?" style="width:120px"></span> 어노테이션과 동일하다.</div></div>
+
+  <div class="part-title">10.2 객관식</div>
+  <div class="q-card" id="q_102_1"><div class="q-num">10.2 — (1)</div><div class="q-text">제네릭에 관한 설명 중 <strong>옳지 않은</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_1"><span class="opt-num">①</span><span class="opt-text">자료형과 무관하게 알고리즘을 기술할 수 있는 기능이다.</span></label><label class="mc-option"><input type="radio" name="q102_1"><span class="opt-num">②</span><span class="opt-text">제네릭 프로그램의 단위에는 클래스, 인터페이스 그리고 메소드가 있다.</span></label><label class="mc-option"><input type="radio" name="q102_1"><span class="opt-num">③</span><span class="opt-text">제네릭에 관한 형 검사는 컴파일 시간에 이루어진다.</span></label><label class="mc-option"><input type="radio" name="q102_1"><span class="opt-num">④</span><span class="opt-text">형 매개변수를 정의할 때 super 키워드를 사용하여 제한할 수 있다.</span></label><label class="mc-option"><input type="radio" name="q102_1"><span class="opt-num">⑤</span><span class="opt-text">제네릭 클래스는 클래스 생성 시에 형 매개변수를 전달받는다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_2"><div class="q-num">10.2 — (2)</div><div class="q-text">제네릭을 사용하여 얻을 수 있는 장점은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_2"><span class="opt-num">①</span><span class="opt-text">프로그램의 이식성</span></label><label class="mc-option"><input type="radio" name="q102_2"><span class="opt-num">②</span><span class="opt-text">프로그램의 일반화</span></label><label class="mc-option"><input type="radio" name="q102_2"><span class="opt-num">③</span><span class="opt-text">프로그램의 효율성</span></label><label class="mc-option"><input type="radio" name="q102_2"><span class="opt-num">④</span><span class="opt-text">프로그램의 재사용성</span></label><label class="mc-option"><input type="radio" name="q102_2"><span class="opt-num">⑤</span><span class="opt-text">프로그램의 상속성</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_3"><div class="q-num">10.2 — (3)</div><div class="q-text">제네릭 G&lt;T extends Number&gt; 클래스의 실제 형 인자로 올 수 없는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_3"><span class="opt-num">①</span><span class="opt-text">Integer</span></label><label class="mc-option"><input type="radio" name="q102_3"><span class="opt-num">②</span><span class="opt-text">Boolean</span></label><label class="mc-option"><input type="radio" name="q102_3"><span class="opt-num">③</span><span class="opt-text">Long</span></label><label class="mc-option"><input type="radio" name="q102_3"><span class="opt-num">④</span><span class="opt-text">Double</span></label><label class="mc-option"><input type="radio" name="q102_3"><span class="opt-num">⑤</span><span class="opt-text">Byte</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_4"><div class="q-num">10.2 — (4)</div><div class="q-text">G&lt;?&gt;와 의미가 같은 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_4"><span class="opt-num">①</span><span class="opt-text">G&lt;Object&gt;</span></label><label class="mc-option"><input type="radio" name="q102_4"><span class="opt-num">②</span><span class="opt-text">G&lt;? super Class&gt;</span></label><label class="mc-option"><input type="radio" name="q102_4"><span class="opt-num">③</span><span class="opt-text">G&lt;? super Object&gt;</span></label><label class="mc-option"><input type="radio" name="q102_4"><span class="opt-num">④</span><span class="opt-text">G&lt;? extends Class&gt;</span></label><label class="mc-option"><input type="radio" name="q102_4"><span class="opt-num">⑤</span><span class="opt-text">G&lt;? extends Object&gt;</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_5"><div class="q-num">10.2 — (5)</div><div class="q-text">제네릭 메소드를 정의하는 형태로 맞는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_5"><span class="opt-num">①</span><span class="opt-text">public &lt;T&gt; void genericMethod(T arg) { }</span></label><label class="mc-option"><input type="radio" name="q102_5"><span class="opt-num">②</span><span class="opt-text">public void &lt;T&gt; genericMethod(T arg) { }</span></label><label class="mc-option"><input type="radio" name="q102_5"><span class="opt-num">③</span><span class="opt-text">public void genericMethod(&lt;T&gt; arg) { }</span></label><label class="mc-option"><input type="radio" name="q102_5"><span class="opt-num">④</span><span class="opt-text">public void genericMethod(T arg)&lt;T&gt; { }</span></label><label class="mc-option"><input type="radio" name="q102_5"><span class="opt-num">⑤</span><span class="opt-text">public void genericMethod&lt;T&gt;(T arg) { }</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_6"><div class="q-num">10.2 — (6)</div><div class="q-text">어노테이션에 관한 설명 중 <strong>옳지 않은</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_6"><span class="opt-num">①</span><span class="opt-text">마커 어노테이션은 @AnnotationTypeName과 같은 형태로 사용한다.</span></label><label class="mc-option"><input type="radio" name="q102_6"><span class="opt-num">②</span><span class="opt-text">자바 시스템에는 많은 종류의 사용자 정의 어노테이션이 존재한다.</span></label><label class="mc-option"><input type="radio" name="q102_6"><span class="opt-num">③</span><span class="opt-text">어노테이션 형 정의에서 원소의 선언은 메소드 원형을 선언하는 방식과 유사하다.</span></label><label class="mc-option"><input type="radio" name="q102_6"><span class="opt-num">④</span><span class="opt-text">어노테이션 형 정의는 '@' 문자를 붙이는 것 외에는 기본적으로 인터페이스를 선언하는 것과 동일하다.</span></label><label class="mc-option"><input type="radio" name="q102_6"><span class="opt-num">⑤</span><span class="opt-text">사용자 정의 어노테이션 형을 사용하는 방법은 시스템 정의 어노테이션과 동일하다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_7"><div class="q-num">10.2 — (7)</div><div class="q-text">어노테이션 원소의 형으로 사용 가능한 자료형이 <strong>아닌</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_7"><span class="opt-num">①</span><span class="opt-text">스트링</span></label><label class="mc-option"><input type="radio" name="q102_7"><span class="opt-num">②</span><span class="opt-text">열거형</span></label><label class="mc-option"><input type="radio" name="q102_7"><span class="opt-num">③</span><span class="opt-text">클래스 형</span></label><label class="mc-option"><input type="radio" name="q102_7"><span class="opt-num">④</span><span class="opt-text">인터페이스 형</span></label><label class="mc-option"><input type="radio" name="q102_7"><span class="opt-num">⑤</span><span class="opt-text">어노테이션 형</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_8"><div class="q-num">10.2 — (8)</div><div class="q-text">시스템 정의 어노테이션에 관한 설명 중 <strong>맞지 않은</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_8"><span class="opt-num">①</span><span class="opt-text">Override 어노테이션은 서브클래스에서 수퍼클래스의 메소드를 재정의하는 것을 명시적으로 지정하기 위해 사용한다.</span></label><label class="mc-option"><input type="radio" name="q102_8"><span class="opt-num">②</span><span class="opt-text">Deprecated 어노테이션이 명시된 프로그램 요소를 참조하면, 컴파일러는 경고를 발생시킨다.</span></label><label class="mc-option"><input type="radio" name="q102_8"><span class="opt-num">③</span><span class="opt-text">SuppressWarnings 어노테이션은 컴파일러가 발생시키는 특정 경고 메시지를 억제하기 위해 사용한다.</span></label><label class="mc-option"><input type="radio" name="q102_8"><span class="opt-num">④</span><span class="opt-text">Target 어노테이션은 어노테이션을 정의할 때 해당 어노테이션이 사용 가능한 프로그램 요소를 결정하기 위해 사용된다.</span></label><label class="mc-option"><input type="radio" name="q102_8"><span class="opt-num">⑤</span><span class="opt-text">Retention 어노테이션은 어노테이션 정보를 도구나 가상기계에서 유지하는 범위를 설정하기 위해 사용한다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_9"><div class="q-num">10.2 — (9)</div><div class="q-text">ElementType의 상수가 <strong>아닌</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q102_9"><span class="opt-num">①</span><span class="opt-text">CLASS</span></label><label class="mc-option"><input type="radio" name="q102_9"><span class="opt-num">②</span><span class="opt-text">METHOD</span></label><label class="mc-option"><input type="radio" name="q102_9"><span class="opt-num">③</span><span class="opt-text">FIELD</span></label><label class="mc-option"><input type="radio" name="q102_9"><span class="opt-num">④</span><span class="opt-text">PACKAGE</span></label><label class="mc-option"><input type="radio" name="q102_9"><span class="opt-num">⑤</span><span class="opt-text">PARAMETER</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_102_10"><div class="q-num">10.2 — (10)</div><div class="q-text">RetentionPolicy의 상수가 <strong>아닌</strong> 것을 모두 고르시오.</div>
+    <div class="mc-options" data-multi="true"><label class="mc-option"><input type="checkbox" name="q102_10"><span class="opt-num">①</span><span class="opt-text">CLASS</span></label><label class="mc-option"><input type="checkbox" name="q102_10"><span class="opt-num">②</span><span class="opt-text">SOURCE</span></label><label class="mc-option"><input type="checkbox" name="q102_10"><span class="opt-num">③</span><span class="opt-text">INTERFACE</span></label><label class="mc-option"><input type="checkbox" name="q102_10"><span class="opt-num">④</span><span class="opt-text">RUNTIME</span></label><label class="mc-option"><input type="checkbox" name="q102_10"><span class="opt-num">⑤</span><span class="opt-text">PACKAGE</span></label></div><div class="q-result"></div></div>
+</section>
+
+<!-- ====== CH11 ====== -->
+<section class="chapter-section" id="ch4">
+  <div class="section-title">11장 — 스레드 <span class="section-badge">11.1 빈칸 + 11.2 객관식</span></div>
+  <div class="part-title">11.1 빈칸 채우기</div>
+  <div class="q-card"><div class="q-num">11.1 — (1)</div><div class="q-text">한 프로세스 내에 스레드가 여러 개 존재할 수 있는 시스템을 <span class="blank-wrap"><input class="blank-input" data-answer="멀티스레딩" placeholder="?"></span> 시스템이라고 말한다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (2)</div><div class="q-text">스레드는 동일 <span class="blank-wrap"><input class="blank-input" data-answer="주소 공간" placeholder="?" style="width:110px"></span> 내에서 적은 부담을 갖는 <span class="blank-wrap"><input class="blank-input" data-answer="문맥 전환" placeholder="?" style="width:110px"></span>이 행해진다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (3)</div><div class="q-text">스레드 작성은 <span class="blank-wrap"><input class="blank-input" data-answer="Thread 클래스" placeholder="?" style="width:130px"></span>를 확장하거나 <span class="blank-wrap"><input class="blank-input" data-answer="Runnable 인터페이스" placeholder="?" style="width:155px"></span>를 구현하여 행할 수 있다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (4)</div><div class="q-text">자바는 <span class="blank-wrap"><input class="blank-input" data-answer="다중 상속" placeholder="?" style="width:110px"></span>을 지원하지 않으므로 애플릿에서 Thread 클래스를 확장하는 방법을 사용할 수 없다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (5)</div><div class="q-text">자바 스레드는 <span class="blank-wrap"><input class="blank-input" data-answer="New Thread" placeholder="?" style="width:120px"></span>, <span class="blank-wrap"><input class="blank-input" data-answer="Runnable" placeholder="?"></span>, Not Runnable, Dead 총 4개의 상태를 갖는다. start() 메소드에 의해 <span class="blank-wrap"><input class="blank-input" data-answer="Runnable" placeholder="?"></span> 상태가 되며 <span class="blank-wrap"><input class="blank-input" data-answer="run()" placeholder="?"></span> 메소드가 종료되면 Dead 상태로 간다. <span class="blank-wrap"><input class="blank-input" data-answer="블로킹" placeholder="?"></span> 상황이 발생하면 Not Runnable이 된다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (6)</div><div class="q-text">wait()에 의해 Not Runnable 상태로 전이된 스레드를 Runnable로 만드는 메소드는 <span class="blank-wrap"><input class="blank-input" data-answer="notify()" placeholder="?"></span>와 <span class="blank-wrap"><input class="blank-input" data-answer="notifyAll()" placeholder="?"></span>이다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (7)</div><div class="q-text">동일한 <span class="blank-wrap"><input class="blank-input" data-answer="객체" placeholder="?"></span>에 대하여 한 스레드가 동기화 메소드를 실행하고 있으면, 다른 스레드는 그 메소드를 실행할 수 없다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (8)</div><div class="q-text">동기화 메소드는 메소드 전체에 대한 lock이기 때문에 <span class="blank-wrap"><input class="blank-input" data-answer="병렬성" placeholder="?"></span>이 저하된다. <span class="blank-wrap"><input class="blank-input" data-answer="병렬성" placeholder="?"></span>을 높이기 위해 동기화 문장을 사용한다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (9)</div><div class="q-text"><span class="blank-wrap"><input class="blank-input" data-answer="스케줄러" placeholder="?"></span>는 Runnable 상태에 있는 여러 스레드의 실행 순서를 제어한다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (10)</div><div class="q-text">자원을 가지고 있는 스레드와 자원을 요구하는 스레드를 상호 간에 <span class="blank-wrap"><input class="blank-input" data-answer="환형 의존" placeholder="?" style="width:110px"></span>으로 인하여 데드락이 야기될 수 있다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (11)</div><div class="q-text">스레드 A와 B가 서로 자원을 점유하며 상대방의 자원을 기다리는 상태를 <span class="blank-wrap"><input class="blank-input" data-answer="데드락(deadlock)" placeholder="?" style="width:155px"></span>이라 부른다.</div></div>
+  <div class="q-card"><div class="q-num">11.1 — (12)</div><div class="q-text"><span class="blank-wrap"><input class="blank-input" data-answer="스레드 그룹" placeholder="?" style="width:115px"></span>은 다중의 스레드를 단일 객체로 모으며, 한 번에 여러 스레드들을 다루기 위한 방법을 제공한다.</div></div>
+
+  <div class="part-title">11.2 객관식</div>
+  <div class="q-card" id="q_112_1"><div class="q-num">11.2 — (1)</div><div class="q-text">멀티스레딩 시스템에서 공유하는 것으로만 묶은 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_1"><span class="opt-num">①</span><span class="opt-text">스택, 큐, 힙</span></label><label class="mc-option"><input type="radio" name="q112_1"><span class="opt-num">②</span><span class="opt-text">스택, 힙, 실행 코드</span></label><label class="mc-option"><input type="radio" name="q112_1"><span class="opt-num">③</span><span class="opt-text">스택, 공유 데이터, 실행 코드</span></label><label class="mc-option"><input type="radio" name="q112_1"><span class="opt-num">④</span><span class="opt-text">큐, 힙, 실행 코드</span></label><label class="mc-option"><input type="radio" name="q112_1"><span class="opt-num">⑤</span><span class="opt-text">힙, 공유 데이터, 실행 코드</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_2"><div class="q-num">11.2 — (2)</div><div class="q-text">자바 언어에서 스레드를 처리하는 방법은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_2"><span class="opt-num">①</span><span class="opt-text">독립된 프로그램으로</span></label><label class="mc-option"><input type="radio" name="q112_2"><span class="opt-num">②</span><span class="opt-text">독립된 패키지로</span></label><label class="mc-option"><input type="radio" name="q112_2"><span class="opt-num">③</span><span class="opt-text">독립된 객체로</span></label><label class="mc-option"><input type="radio" name="q112_2"><span class="opt-num">④</span><span class="opt-text">독립된 메소드로</span></label><label class="mc-option"><input type="radio" name="q112_2"><span class="opt-num">⑤</span><span class="opt-text">독립된 문장으로</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_3"><div class="q-num">11.2 — (3)</div><div class="q-text">스레드의 행위를 기술하는 코드 부분은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_3"><span class="opt-num">①</span><span class="opt-text">run() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_3"><span class="opt-num">②</span><span class="opt-text">start() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_3"><span class="opt-num">③</span><span class="opt-text">new() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_3"><span class="opt-num">④</span><span class="opt-text">thread() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_3"><span class="opt-num">⑤</span><span class="opt-text">process() 메소드</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_4"><div class="q-num">11.2 — (4)</div><div class="q-text">자바 언어에서 간접 호출로 실행할 수 있는 메소드가 <strong>아닌</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_4"><span class="opt-num">①</span><span class="opt-text">run() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_4"><span class="opt-num">②</span><span class="opt-text">start() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_4"><span class="opt-num">③</span><span class="opt-text">toString() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_4"><span class="opt-num">④</span><span class="opt-text">finalize() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_4"><span class="opt-num">⑤</span><span class="opt-text">생성자</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_5"><div class="q-num">11.2 — (5)</div><div class="q-text">Thread 클래스 확장과 Runnable 인터페이스 구현 두 가지를 제공한 이유는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_5"><span class="opt-num">①</span><span class="opt-text">Thread 클래스에는 스레드와 관련된 메소드들이 없기 때문에</span></label><label class="mc-option"><input type="radio" name="q112_5"><span class="opt-num">②</span><span class="opt-text">Runnable 인터페이스에는 스레드와 관련된 메소드들이 없기 때문에</span></label><label class="mc-option"><input type="radio" name="q112_5"><span class="opt-num">③</span><span class="opt-text">Thread 클래스에 있는 메소드는 제약이 많기 때문에</span></label><label class="mc-option"><input type="radio" name="q112_5"><span class="opt-num">④</span><span class="opt-text">Runnable 인터페이스에 있는 run() 메소드가 더 융통성이 있기 때문에</span></label><label class="mc-option"><input type="radio" name="q112_5"><span class="opt-num">⑤</span><span class="opt-text">클래스가 다중 상속을 지원하고 있지 않기 때문에</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_6"><div class="q-num">11.2 — (6)</div><div class="q-text">Runnable → Not Runnable 전이가 일어나는 사건이 <strong>아닌</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_6"><span class="opt-num">①</span><span class="opt-text">sleep() 메소드를 호출하였을 때</span></label><label class="mc-option"><input type="radio" name="q112_6"><span class="opt-num">②</span><span class="opt-text">wait() 메소드를 호출하였을 때</span></label><label class="mc-option"><input type="radio" name="q112_6"><span class="opt-num">③</span><span class="opt-text">yield() 메소드를 호출하였을 때</span></label><label class="mc-option"><input type="radio" name="q112_6"><span class="opt-num">④</span><span class="opt-text">입출력을 위해 블록이 되었을 때</span></label><label class="mc-option"><input type="radio" name="q112_6"><span class="opt-num">⑤</span><span class="opt-text">주어진 time slice를 다 소모하였을 때</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_7"><div class="q-num">11.2 — (7)</div><div class="q-text">현재 실행 중인 스레드가 실행을 멈추는 경우에 해당되지 않는 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_7"><span class="opt-num">①</span><span class="opt-text">더 높은 우선순위의 스레드가 실행 가능해 진 경우</span></label><label class="mc-option"><input type="radio" name="q112_7"><span class="opt-num">②</span><span class="opt-text">양보하거나, 종료된 경우</span></label><label class="mc-option"><input type="radio" name="q112_7"><span class="opt-num">③</span><span class="opt-text">스레드에 할당된 시간이 경과된 경우</span></label><label class="mc-option"><input type="radio" name="q112_7"><span class="opt-num">④</span><span class="opt-text">다른 스레드로부터 notify 메시지를 받은 경우</span></label><label class="mc-option"><input type="radio" name="q112_7"><span class="opt-num">⑤</span><span class="opt-text">wait() 메소드를 호출한 경우</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_8"><div class="q-num">11.2 — (8)</div><div class="q-text">스레드에 관련된 메소드 중에 중복이 된 메소드는?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_8"><span class="opt-num">①</span><span class="opt-text">sleep() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_8"><span class="opt-num">②</span><span class="opt-text">yield() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_8"><span class="opt-num">③</span><span class="opt-text">wait() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_8"><span class="opt-num">④</span><span class="opt-text">notify() 메소드</span></label><label class="mc-option"><input type="radio" name="q112_8"><span class="opt-num">⑤</span><span class="opt-text">notifyAll() 메소드</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_9"><div class="q-num">11.2 — (9)</div><div class="q-text">생산자/소비자 문제에서 고려할 사항이 <strong>아닌</strong> 것은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_9"><span class="opt-num">①</span><span class="opt-text">생산자는 버퍼가 가득 차있으면 블록되어야 한다.</span></label><label class="mc-option"><input type="radio" name="q112_9"><span class="opt-num">②</span><span class="opt-text">소비자는 버퍼가 비어있으면 블록되어야 한다.</span></label><label class="mc-option"><input type="radio" name="q112_9"><span class="opt-num">③</span><span class="opt-text">생산자와 소비자는 버퍼의 용량이 허락하는 한 독립적으로 실행된다.</span></label><label class="mc-option"><input type="radio" name="q112_9"><span class="opt-num">④</span><span class="opt-text">다수의 생산자와 소비자가 존재하는 경우를 대비해야 한다.</span></label><label class="mc-option"><input type="radio" name="q112_9"><span class="opt-num">⑤</span><span class="opt-text">생산자와 소비자는 동일 시점에 버퍼의 내용을 갱신해야 한다.</span></label></div><div class="q-result"></div></div>
+
+  <div class="q-card" id="q_112_10"><div class="q-num">11.2 — (10)</div><div class="q-text">스레드 그룹에 관한 설명 중 <strong>틀린</strong> 내용은?</div>
+    <div class="mc-options"><label class="mc-option"><input type="radio" name="q112_10"><span class="opt-num">①</span><span class="opt-text">자바의 모든 스레드는 반드시 스레드 그룹에 속해 있다.</span></label><label class="mc-option"><input type="radio" name="q112_10"><span class="opt-num">②</span><span class="opt-text">자바에서는 스레드 그룹도 하나의 객체로 처리한다.</span></label><label class="mc-option"><input type="radio" name="q112_10"><span class="opt-num">③</span><span class="opt-text">main 스레드 그룹은 system 스레드 그룹의 하위 계층에 놓이게 된다.</span></label><label class="mc-option"><input type="radio" name="q112_10"><span class="opt-num">④</span><span class="opt-text">단일 메소드 호출을 통하여 그룹 내에 있는 모든 스레드를 다룰 수 있다.</span></label><label class="mc-option"><input type="radio" name="q112_10"><span class="opt-num">⑤</span><span class="opt-text">스레드 그룹 내에는 스레드 그룹이 있을 수 없다.</span></label></div><div class="q-result"></div></div>
+</section>
+
+<div id="result-panel">
+  <div class="result-score" id="final-score">0점</div>
+  <div class="result-msg" id="final-msg">채점 결과</div>
+  <div class="result-breakdown">
+    <div class="rb-item rb-ok"><div class="rb-val" id="r-ok">0</div><div class="rb-label">정답</div></div>
+    <div class="rb-item rb-fail"><div class="rb-val" id="r-fail">0</div><div class="rb-label">오답</div></div>
+    <div class="rb-item rb-total"><div class="rb-val" id="r-total">0</div><div class="rb-label">전체</div></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const MC_ANSWERS = {
+  q42_1:'①',q42_2:'⑤',q42_3:['③','⑤'],q42_4:'①',q42_5:'③',
+  q42_6:'②',q42_7:'③',q42_8:['④','⑤'],q42_9:'⑤',q42_10:'①',
+  q62_1:'②',q62_2:'②',q62_3:'⑤',q62_4:'③',q62_5:'④',
+  q62_6:'④',q62_7:'①',q62_8:['②','④','⑤'],q62_9:'②',q62_10:'③',
+  q62_11:'②',q62_12:'①',q62_13:'②',q62_14:'⑤',q62_15:'③',
+  q62_16:'④',q62_17:'③',q62_18:'④',q62_19:'①',q62_20:'④',
+  q92_1:'③',q92_2:'④',q92_3:'②',q92_4:'①',q92_5:'③',
+  q92_6:'④',q92_7:'①',q92_8:'⑤',q92_9:'②',q92_10:'⑤',
+  q102_1:'④',q102_2:'④',q102_3:'②',q102_4:'⑤',q102_5:'①',
+  q102_6:'②',q102_7:'④',q102_8:'③',q102_9:'①',q102_10:['③','⑤'],
+  q112_1:'⑤',q112_2:'③',q112_3:'①',q112_4:'②',q112_5:'⑤',
+  q112_6:'③',q112_7:'④',q112_8:'①',q112_9:'⑤',q112_10:'⑤'
+};
+
+const NUMS = ['①','②','③','④','⑤'];
+
+document.querySelectorAll('.mc-option').forEach(opt=>{
+  opt.addEventListener('click',function(){
+    const inp = this.querySelector('input');
+    const multi = this.closest('.mc-options').dataset.multi;
+    if(multi){
+      inp.checked = !inp.checked;
+      this.classList.toggle('selected', inp.checked);
+    } else {
+      const name = inp.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(i=>{
+        i.closest('.mc-option').classList.remove('selected');
+        i.checked=false;
+      });
+      inp.checked=true;
+      this.classList.add('selected');
+    }
+  });
+});
+
+function normalize(s){return s.trim().replace(/\s+/g,' ').toLowerCase();}
+
+function gradeAll(){
+  let ok=0,fail=0,total=0;
+
+  document.querySelectorAll('.blank-input').forEach(inp=>{
+    total++;
+    const ans = inp.dataset.answer;
+    const val = inp.value.trim();
+    if(normalize(val)===normalize(ans)){
+      inp.classList.remove('wrong');inp.classList.add('correct');ok++;
+    } else {
+      inp.classList.remove('correct');inp.classList.add('wrong');
+      inp.title='정답: '+ans; fail++;
+    }
+  });
+
+  Object.entries(MC_ANSWERS).forEach(([name,ans])=>{
+    total++;
+    const inputs = document.querySelectorAll(`input[name="${name}"]`);
+    if(!inputs.length) return;
+    const multi = inputs[0].closest('.mc-options').dataset.multi;
+    const card = inputs[0].closest('.q-card');
+    const resDiv = card.querySelector('.q-result');
+    const opts = card.querySelectorAll('.mc-option');
+
+    opts.forEach(o=>{o.classList.remove('correct','wrong','missed');});
+
+    if(multi){
+      const correctSet = new Set(Array.isArray(ans)?ans:[ans]);
+      const selectedSet = new Set();
+      inputs.forEach((i,idx)=>{if(i.checked) selectedSet.add(NUMS[idx]);});
+      let correct=true;
+      if(selectedSet.size!==correctSet.size) correct=false;
+      else for(let v of correctSet) if(!selectedSet.has(v)){correct=false;break;}
+      inputs.forEach((i,idx)=>{
+        const num=NUMS[idx];
+        const opt=i.closest('.mc-option');
+        if(correctSet.has(num)&&selectedSet.has(num)) opt.classList.add('correct');
+        else if(!correctSet.has(num)&&selectedSet.has(num)) opt.classList.add('wrong');
+        else if(correctSet.has(num)&&!selectedSet.has(num)) opt.classList.add('missed');
+      });
+      if(correct){ok++;resDiv.textContent='✓ 정답';resDiv.className='q-result ok';}
+      else{fail++;resDiv.textContent='✗ 오답 (정답: '+[...correctSet].join(', ')+')';resDiv.className='q-result fail';}
+    } else {
+      const correctNum = ans;
+      let selectedNum=null;
+      inputs.forEach((i,idx)=>{if(i.checked) selectedNum=NUMS[idx];});
+      inputs.forEach((i,idx)=>{
+        const num=NUMS[idx];const opt=i.closest('.mc-option');
+        if(num===correctNum&&selectedNum===correctNum) opt.classList.add('correct');
+        else if(num===selectedNum&&selectedNum!==correctNum) opt.classList.add('wrong');
+        else if(num===correctNum&&selectedNum!==correctNum) opt.classList.add('missed');
+      });
+      if(selectedNum===correctNum){ok++;resDiv.textContent='✓ 정답';resDiv.className='q-result ok';}
+      else{fail++;resDiv.textContent='✗ 오답 (정답: '+correctNum+')';resDiv.className='q-result fail';}
+    }
+  });
+
+  const pct = Math.round(ok/total*100);
+  document.getElementById('final-score').textContent=pct+'점';
+  document.getElementById('r-ok').textContent=ok;
+  document.getElementById('r-fail').textContent=fail;
+  document.getElementById('r-total').textContent=total;
+  const msgs=['아직 더 공부가 필요해요 💪','조금만 더 하면 돼요! 파이팅 🔥','잘 하고 있어요! 거의 다 왔어요 ✨','엄청 잘 하고 있어요! 대단해요 🌟','완벽해요! 100점 달성! 🎉'];
+  document.getElementById('final-msg').textContent=msgs[Math.min(4,Math.floor(pct/20))];
+  const rp=document.getElementById('result-panel');rp.classList.add('show');
+  rp.scrollIntoView({behavior:'smooth',block:'nearest'});
+  document.getElementById('live-score').textContent=pct+'점 ('+ok+'/'+total+')';
+}
+
+function resetAll(){
+  document.querySelectorAll('.blank-input').forEach(i=>{i.value='';i.classList.remove('correct','wrong');i.title='';});
+  document.querySelectorAll('.mc-option').forEach(o=>{o.classList.remove('selected','correct','wrong','missed');});
+  document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('.q-result').forEach(r=>{r.textContent='';r.className='q-result';});
+  document.getElementById('result-panel').classList.remove('show');
+  document.getElementById('live-score').textContent='—';
+}
+
+function showChapter(n){
+  document.querySelectorAll('.chapter-section').forEach((s,i)=>{s.classList.toggle('visible',i===n);});
+  document.querySelectorAll('.ch-btn').forEach((b,i)=>{b.classList.toggle('active',i===n);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  resetAll();
+}
+</script>
+</body>
+</html>
